@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Fund Transfer</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #f3f6fb;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 20px auto;
+        }
+
+        .header {
+            background: #173b65;
+            color: white;
+            padding: 22px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .header h2 { margin: 0 0 7px; }
+        .header p { margin: 0; opacity: .9; }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            box-shadow: 0 2px 9px rgba(0,0,0,.06);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd5df;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .direction {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .direction label {
+            flex: 1;
+            min-width: 230px;
+            padding: 15px;
+            border: 1px solid #d5deea;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #f8faff;
+        }
+
+        .direction input {
+            width: auto;
+            margin-right: 7px;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-primary { background: #1769aa; color: white; }
+        .btn-success { background: #16834a; color: white; }
+        .btn:hover { opacity: .9; }
+
+        .alert {
+            padding: 13px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            background: #e7f5ec;
+            color: #176638;
+        }
+
+        .alert.danger {
+            background: #fdeaea;
+            color: #a12626;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #e5eaf0;
+            padding: 11px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #edf3fa;
+            color: #173b65;
+        }
+
+        .summary {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .summary div {
+            background: #eef5ff;
+            padding: 14px 18px;
+            border-radius: 7px;
+        }
+
+        .warning {
+            background: #fff6df;
+            padding: 13px;
+            border-radius: 6px;
+            color: #76530b;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            body { padding: 10px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .card { padding: 15px; }
+            .header { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h2>Bulk Fund Transfer</h2>
+        <p>Excel based multiple consumer fund transfer</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ 'danger' if category in ['danger', 'error'] else '' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Transfer Details</h3>
+
+        <form method="POST"
+              action="{{ url_for('bulk_fund_transfer') }}"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="action" value="preview">
+
+            <div style="margin:18px 0;">
+                <label>Transfer Direction</label>
+
+                <div class="direction">
+                    <label>
+                        <input type="radio" name="direction" value="S2C"
+                        {% if direction|default('S2C') == 'S2C' %}checked{% endif %}>
+                        Society Head → Multiple Consumers
+                    </label>
+
+                    <label>
+                        <input type="radio" name="direction" value="C2S"
+                        {% if direction|default('') == 'C2S' %}checked{% endif %}>
+                        Multiple Consumers → Society Head
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label>Society Head</label>
+                    <select name="head_id" required>
+                        <option value="">Select Society Head</option>
+
+                        {% for h in heads %}
+                            <option value="{{ h[0] }}"
+                            {% if selected_head|default('')|string == h[0]|string %}selected{% endif %}>
+                                {{ h[1] }} (Balance: ₹{{ "%.2f"|format(h[2]|float) }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Upload Excel File</label>
+                    <input type="file"
+                           name="excel_file"
+                           accept=".xlsx,.xls"
+                           required>
+                </div>
+            </div>
+
+            <div class="warning">
+                Excel columns required:
+                <b>Member No, Account Type, Account No, Amount, Remark</b>.
+                Account Type must be Account or Loan.
+            </div>
+
+            <div style="margin-top:20px;">
+                <button type="submit" class="btn btn-primary">
+                    Upload & Preview
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if errors %}
+    <div class="card">
+        <h3 style="color:#b32626;">Validation Errors</h3>
+        {% for error in errors %}
+            <div class="alert danger">{{ error }}</div>
+        {% endfor %}
+        <p>Please correct the Excel file and upload it again.</p>
+    </div>
+    {% endif %}
+
+    {% if preview %}
+    <div class="card">
+        <h3>Transfer Preview</h3>
+
+        <div class="summary">
+            <div>
+                <b>Total Rows</b><br>
+                {{ preview|length }}
+            </div>
+
+            <div>
+                <b>Total Amount</b><br>
+                ₹{{ "%.2f"|format(total|default(0)|float) }}
+            </div>
+
+            <div>
+                <b>Direction</b><br>
+                {{ 'Society → Consumers' if direction == 'S2C' else 'Consumers → Society' }}
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Excel Row</th>
+                        <th>Member No</th>
+                        <th>Account Type</th>
+                        <th>Account No</th>
+                        <th>Amount</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in preview %}
+                    <tr>
+                        <td>{{ r.excel_row }}</td>
+                        <td>{{ r.member_no }}</td>
+                        <td>{{ r.account_type }}</td>
+                        <td>{{ r.account_no }}</td>
+                        <td>₹{{ "%.2f"|format(r.amount|float) }}</td>
+                        <td>{{ r.remark }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if batch_id and not errors %}
+        <div class="warning">
+            Please verify every row and the total amount before confirming.
+            Once confirmed, the database balances and transaction records will be updated.
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('bulk_fund_transfer') }}"
+              onsubmit="return confirm('Are you sure? This will post all transfers permanently.');"
+              style="margin-top:20px;">
+
+            <input type="hidden" name="action" value="confirm">
+            <input type="hidden" name="batch_id" value="{{ batch_id }}">
+
+            <button type="submit" class="btn btn-success">
+                Confirm & Post All Transfers
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>

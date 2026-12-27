@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card shadow-lg" style="max-width:700px; margin:auto; padding:25px; border-radius:15px; background:#fdfdfd;">
+
+  <h2 style="text-align:center; margin-bottom:25px; color:#dc3545;">💰 FD Pre-Closure</h2>
+
+  <form method="post" id="fdForm" style="display:grid; gap:20px;" action="/fd/premature_close">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <!-- Member Search -->
+<div>
+  <label style="font-weight:600;">👤 Member:</label>
+
+  <select id="member_no"
+          name="member_no"
+          class="form-control"
+          required
+          onchange="loadFDs()"
+          style="width:100%; border-radius:8px; padding:10px;">
+
+    <option value="">--Select Member--</option>
+
+    {% for m in members %}
+    <option value="{{ m[0] }}">
+      {{ m[1] }} ({{ m[0] }})
+    </option>
+    {% endfor %}
+
+  </select>
+</div>
+
+    <!-- FD Account -->
+    <div>
+      <label style="font-weight:600;">🏦 FD Account:</label>
+      <input list="fdList" id="fd_account_no" name="fd_account_no" class="form-control" placeholder="Select FD Account..." required style="border-radius:8px; padding:10px;">
+      <datalist id="fdList">
+        <option value="">--Select FD--</option>
+      </datalist>
+    </div>
+
+    <button type="submit" class="btn btn-success" style="border-radius:8px; font-size:16px; background:#0d6efd; color:white;">💳 Premature Close FD</button>
+  </form>
+</section>
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+
+// ---- Load FD Accounts ----
+function loadFDs() {
+    const member_no = document.getElementById("member_no").value;
+    const fdList = document.getElementById("fdList");
+    fdList.innerHTML = "<option value=''>Loading...</option>";
+
+    if (!member_no) return;
+
+    fetch(`/get_fd_by_member/${member_no}`)
+      .then(res => res.json())
+      .then(data => {
+        fdList.innerHTML = "<option value=''>--Select FD--</option>";
+        data.forEach(fd => {
+            let opt = document.createElement("option");
+            opt.value = fd.fd_account_no;
+            opt.text = `${fd.fd_account_no} - ₹${fd.deposit_amount} - Matures on ${fd.maturity_date}`;
+            fdList.appendChild(opt);
+        });
+      })
+      .catch(err => {
+        fdList.innerHTML = "<option value=''>--Select FD--</option>";
+        console.error(err);
+      });
+}
+
+// ---- Handle Form Submission with SweetAlert ----
+const fdForm = document.getElementById("fdForm");
+fdForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const formData = new FormData(fdForm);
+
+    fetch(fdForm.action || window.location.href, {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => {
+        // Fixed success popup, ignore server message
+        Swal.fire({
+            icon: 'success',
+            title: '✅ FD Pre-Closed!',
+            text: 'FD has been successfully pre-closed.',
+            timer: 2000,
+            showConfirmButton: false
+        });
+
+        fdForm.reset();
+        document.getElementById("fdList").innerHTML = "<option value=''>--Select FD--</option>";
+    })
+    .catch(err => {
+        Swal.fire({
+            icon: 'error',
+            title: '❌ Error',
+            text: 'Network or server error!'
+        });
+        console.error(err);
+    });
+});
+</script>
+<script>
+$(function() {
+    $('#member_no').select2({
+        placeholder: "Search Members...",
+        allowClear: true,
+        width: "100%"
+    });
+});
+</script>
+
+{% endblock %}

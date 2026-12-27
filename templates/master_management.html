@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Master Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6fb;
+    color: #243247;
+    padding: 24px;
+}
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.header h2 {
+    font-size: 24px;
+    color: #163b69;
+}
+
+.header p {
+    color: #778397;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #e5eaf1;
+    margin-bottom: 22px;
+    overflow-x: auto;
+}
+
+.tab {
+    padding: 13px 22px;
+    border: none;
+    background: transparent;
+    color: #69778a;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+}
+
+.tab.active {
+    color: #1764ad;
+    border-bottom-color: #1764ad;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.toolbar h3 {
+    font-size: 17px;
+    color: #263b56;
+}
+
+.search {
+    padding: 11px 13px;
+    border: 1px solid #dce3ed;
+    border-radius: 7px;
+    width: 260px;
+    outline: none;
+}
+
+.btn {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-primary {
+    background: #1764ad;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #104c88;
+}
+
+.btn-edit {
+    background: #e8f2ff;
+    color: #1764ad;
+    padding: 8px 12px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.filters select {
+    min-width: 220px;
+}
+
+select, input {
+    font-size: 13px;
+}
+
+.filters select, .form-group input,
+.form-group select {
+    padding: 11px;
+    border: 1px solid #dce3ed;
+    border-radius: 7px;
+    outline: none;
+    width: 100%;
+    background: white;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 650px;
+}
+
+th {
+    background: #f3f6fa;
+    color: #52647a;
+    font-size: 12px;
+    text-align: left;
+    padding: 14px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+tr:hover td {
+    background: #fafcff;
+}
+
+.code {
+    color: #1764ad;
+    font-weight: bold;
+}
+
+.badge {
+    background: #e9f3ff;
+    color: #1764ad;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,30,50,.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 12px;
+    padding: 24px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.modal-header h3 {
+    color: #173f70;
+}
+
+.close {
+    border: none;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #78869a;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #43546b;
+}
+
+.required {
+    color: red;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.btn-cancel {
+    background: #edf1f6;
+    color: #44546a;
+}
+
+.message {
+    padding: 12px 15px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+    display: none;
+    font-size: 13px;
+}
+
+.message.success {
+    display: block;
+    background: #e6f7ec;
+    color: #16743c;
+}
+
+.message.error {
+    display: block;
+    background: #ffebeb;
+    color: #b32626;
+}
+
+.empty {
+    text-align: center;
+    color: #8794a5;
+    padding: 35px;
+}
+
+@media(max-width: 650px) {
+    body {
+        padding: 12px;
+    }
+
+    .panel {
+        padding: 13px;
+    }
+
+    .header h2 {
+        font-size: 20px;
+    }
+
+    .toolbar {
+        align-items: stretch;
+    }
+
+    .search {
+        width: 100%;
+    }
+
+    .toolbar .btn {
+        width: 100%;
+    }
+
+    .filters select {
+        width: 100%;
+    }
+
+    .modal-box {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h2>Organization Master Management</h2>
+            <p>Manage Company, Division and Subdivision records</p>
+        </div>
+    </div>
+
+    <div class="panel">
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('company',this)">
+                Company Master
+            </button>
+
+            <button class="tab" onclick="switchTab('division',this)">
+                Division Master
+            </button>
+
+            <button class="tab" onclick="switchTab('subdivision',this)">
+                Subdivision Master
+            </button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- COMPANY -->
+
+        <section id="companySection">
+
+            <div class="toolbar">
+                <h3>Company Records</h3>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <input class="search"
+                           placeholder="Search company..."
+                           oninput="filterTable('companyTable',this.value)">
+
+                    <button class="btn btn-primary"
+                            onclick="openForm('company')">
+                        + Add Company
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Company Code</th>
+                            <th>Company Name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companyTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- DIVISION -->
+
+        <section id="divisionSection" style="display:none">
+
+            <div class="toolbar">
+                <h3>Division Records</h3>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <input class="search"
+                           placeholder="Search division..."
+                           oninput="filterTable('divisionTable',this.value)">
+
+                    <button class="btn btn-primary"
+                            onclick="openForm('division')">
+                        + Add Division
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters">
+                <select id="divisionCompanyFilter"
+                        onchange="loadDivisions()">
+                    <option value="">All Companies</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Company</th>
+                            <th>Division Code</th>
+                            <th>Division Name</th>
+                            <th>Department Code</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="divisionTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SUBDIVISION -->
+
+        <section id="subdivisionSection" style="display:none">
+
+            <div class="toolbar">
+                <h3>Subdivision Records</h3>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <input class="search"
+                           placeholder="Search subdivision..."
+                           oninput="filterTable('subdivisionTable',this.value)">
+
+                    <button class="btn btn-primary"
+                            onclick="openForm('subdivision')">
+                        + Add Subdivision
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters">
+                <select id="subCompanyFilter"
+                        onchange="loadFilterDivisions()">
+                    <option value="">All Companies</option>
+                </select>
+
+                <select id="subDivisionFilter"
+                        onchange="loadSubdivisions()">
+                    <option value="">All Divisions</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Company</th>
+                            <th>Division</th>
+                            <th>Subdivision Code</th>
+                            <th>Subdivision Name</th>
+                            <th>Department Code</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subdivisionTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+
+<!-- ADD / EDIT MODAL -->
+
+<div class="modal" id="masterModal">
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h3 id="modalTitle">Add Company</h3>
+            <button class="close" onclick="closeForm()">×</button>
+        </div>
+
+        <form id="masterForm" onsubmit="saveRecord(event)">
+
+            <input type="hidden" id="recordId">
+            <input type="hidden" id="recordType">
+
+            <div id="formFields"></div>
+
+            <div class="form-actions">
+                <button type="button"
+                        class="btn btn-cancel"
+                        onclick="closeForm()">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="saveBtn">
+                    Save Record
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+
+<script>
+
+let companies = [];
+let divisions = [];
+let subdivisions = [];
+
+let currentTab = 'company';
+
+const $ = id => document.getElementById(id);
+
+
+// ----------------------------------
+// API HELPER
+// ----------------------------------
+
+async function api(url, method='GET', data=null) {
+
+    const options = {
+        method,
+        headers: {'Content-Type':'application/json'}
+    };
+
+    if(data) options.body = JSON.stringify(data);
+
+    const response = await fetch(url, options);
+    const result = await response.json();
+
+    if(!response.ok) {
+        throw new Error(result.message || 'Something went wrong');
+    }
+
+    return result;
+}
+
+
+// ----------------------------------
+// INITIAL LOAD
+// ----------------------------------
+
+async function initialize() {
+    try {
+        await loadCompanies();
+        await loadDivisions();
+        await loadSubdivisions();
+    } catch(e) {
+        showMessage(e.message, 'error');
+    }
+}
+
+
+// ----------------------------------
+// TAB SWITCH
+// ----------------------------------
+
+function switchTab(type, btn) {
+
+    currentTab = type;
+
+    ['company','division','subdivision'].forEach(item => {
+        $(item+'Section').style.display =
+            item === type ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('.tab').forEach(t =>
+        t.classList.remove('active')
+    );
+
+    btn.classList.add('active');
+    hideMessage();
+}
+
+
+// ----------------------------------
+// COMPANY
+// ----------------------------------
+
+async function loadCompanies() {
+
+    companies = await api('/api/company');
+
+    $('companyTable').innerHTML = '';
+
+    companies.forEach((c,i) => {
+
+        $('companyTable').innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td class="code">${escapeHtml(c.company_code)}</td>
+            <td>${escapeHtml(c.company_name)}</td>
+            <td>
+                <button class="btn btn-edit"
+                    onclick="editRecord('company',${c.id})">
+                    Edit
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    if(!companies.length) {
+        $('companyTable').innerHTML =
+            '<tr><td colspan="4" class="empty">No companies found</td></tr>';
+    }
+
+    const options = companies.map(c =>
+        `<option value="${escapeHtml(c.company_code)}">${escapeHtml(c.company_name)} (${escapeHtml(c.company_code)})</option>`
+    ).join('');
+
+    const companyOptions = '<option value="">All Companies</option>' + options;
+
+    $('divisionCompanyFilter').innerHTML = companyOptions;
+    $('subCompanyFilter').innerHTML = companyOptions;
+}
+
+
+// ----------------------------------
+// DIVISION
+// ----------------------------------
+
+async function loadDivisions() {
+
+    const company = $('divisionCompanyFilter').value;
+
+    divisions = await api(
+        '/api/division' +
+        (company ? '?company_code='+encodeURIComponent(company) : '')
+    );
+
+    $('divisionTable').innerHTML = '';
+
+    divisions.forEach((d,i) => {
+
+        $('divisionTable').innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${escapeHtml(d.company_name)}</td>
+            <td class="code">${escapeHtml(d.division_code)}</td>
+            <td>${escapeHtml(d.division_name)}</td>
+            <td>${escapeHtml(d.division_department_code || '-')}</td>
+            <td>
+                <button class="btn btn-edit"
+                    onclick="editRecord('division',${d.id})">
+                    Edit
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    if(!divisions.length) {
+        $('divisionTable').innerHTML =
+            '<tr><td colspan="6" class="empty">No divisions found</td></tr>';
+    }
+}
+
+
+// ----------------------------------
+// SUBDIVISION FILTERS
+// ----------------------------------
+
+async function loadFilterDivisions() {
+
+    const company = $('subCompanyFilter').value;
+
+    const list = await api(
+        '/api/division' +
+        (company ? '?company_code='+encodeURIComponent(company) : '')
+    );
+
+    $('subDivisionFilter').innerHTML =
+        '<option value="">All Divisions</option>' +
+        list.map(d =>
+            `<option value="${escapeHtml(d.division_code)}">${escapeHtml(d.division_name)} (${escapeHtml(d.division_code)})</option>`
+        ).join('');
+
+    await loadSubdivisions();
+}
+
+
+// ----------------------------------
+// SUBDIVISION
+// ----------------------------------
+
+async function loadSubdivisions() {
+
+    const division = $('subDivisionFilter').value;
+
+    subdivisions = await api(
+        '/api/subdivision' +
+        (division ? '?division_code='+encodeURIComponent(division) : '')
+    );
+
+    // Company filter is also applied on frontend
+    const company = $('subCompanyFilter').value;
+
+    if(company) {
+        subdivisions = subdivisions.filter(
+            s => s.company_code === company
+        );
+    }
+
+    $('subdivisionTable').innerHTML = '';
+
+    subdivisions.forEach((s,i) => {
+
+        $('subdivisionTable').innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${escapeHtml(s.company_name)}</td>
+            <td>${escapeHtml(s.division_name)}</td>
+            <td class="code">${escapeHtml(s.subdivision_code)}</td>
+            <td>${escapeHtml(s.subdivision_name)}</td>
+            <td>${escapeHtml(s.subdivision_department_code || '-')}</td>
+            <td>
+                <button class="btn btn-edit"
+                    onclick="editRecord('subdivision',${s.id})">
+                    Edit
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    if(!subdivisions.length) {
+        $('subdivisionTable').innerHTML =
+            '<tr><td colspan="7" class="empty">No subdivisions found</td></tr>';
+    }
+}
+
+
+// ----------------------------------
+// OPEN FORM
+// ----------------------------------
+
+function openForm(type, record=null) {
+
+    $('recordType').value = type;
+    $('recordId').value = record ? record.id : '';
+
+    const isEdit = !!record;
+
+    $('modalTitle').innerText =
+        (isEdit ? 'Edit ' : 'Add ') + type.charAt(0).toUpperCase() + type.slice(1);
+
+    $('saveBtn').innerText = isEdit ? 'Update Record' : 'Save Record';
+
+    let html = '';
+
+    if(type === 'company') {
+
+        html = `
+        <div class="form-group">
+            <label>Company Code <span class="required">*</span></label>
+            <input id="company_code" required maxlength="10"
+                ${isEdit ? 'readonly' : ''}
+                value="${escapeHtml(record?.company_code || '')}">
+        </div>
+
+        <div class="form-group">
+            <label>Company Name <span class="required">*</span></label>
+            <input id="company_name" required maxlength="150"
+                value="${escapeHtml(record?.company_name || '')}">
+        </div>`;
+    }
+
+    if(type === 'division') {
+
+        html = `
+        <div class="form-group">
+            <label>Company <span class="required">*</span></label>
+            <select id="company_code" required>
+                <option value="">Select Company</option>
+                ${companyOptions(record?.company_code)}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Division Code <span class="required">*</span></label>
+            <input id="division_code" required maxlength="10"
+                ${isEdit ? 'readonly' : ''}
+                value="${escapeHtml(record?.division_code || '')}">
+        </div>
+
+        <div class="form-group">
+            <label>Division Name <span class="required">*</span></label>
+            <input id="division_name" required maxlength="150"
+                value="${escapeHtml(record?.division_name || '')}">
+        </div>
+
+        <div class="form-group">
+            <label>Division Department Code</label>
+            <input id="division_department_code" maxlength="20"
+                value="${escapeHtml(record?.division_department_code || '')}">
+        </div>`;
+    }
+
+    if(type === 'subdivision') {
+
+        html = `
+        <div class="form-group">
+            <label>Company <span class="required">*</span></label>
+            <select id="company_code" required onchange="updateFormDivisions()">
+                <option value="">Select Company</option>
+                ${companyOptions(record?.company_code)}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Division <span class="required">*</span></label>
+            <select id="division_code" required>
+                <option value="">Select Division</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Subdivision Code <span class="required">*</span></label>
+            <input id="subdivision_code" required maxlength="10"
+                ${isEdit ? 'readonly' : ''}
+                value="${escapeHtml(record?.subdivision_code || '')}">
+        </div>
+
+        <div class="form-group">
+            <label>Subdivision Name <span class="required">*</span></label>
+            <input id="subdivision_name" required maxlength="150"
+                value="${escapeHtml(record?.subdivision_name || '')}">
+        </div>
+
+        <div class="form-group">
+            <label>Subdivision Department Code</label>
+            <input id="subdivision_department_code" maxlength="20"
+                value="${escapeHtml(record?.subdivision_department_code || '')}">
+        </div>`;
+    }
+
+    $('formFields').innerHTML = html;
+
+    $('masterModal').classList.add('show');
+
+    if(type === 'subdivision') {
+        updateFormDivisions(record?.division_code || '');
+    }
+}
+
+
+// ----------------------------------
+// COMPANY OPTIONS
+// ----------------------------------
+
+function companyOptions(selected='') {
+
+    return companies.map(c => `
+        <option value="${escapeHtml(c.company_code)}"
+            ${c.company_code === selected ? 'selected' : ''}>
+            ${escapeHtml(c.company_name)} (${escapeHtml(c.company_code)})
+        </option>
+    `).join('');
+}
+
+
+// ----------------------------------
+// DIVISION DROPDOWN IN FORM
+// ----------------------------------
+
+async function updateFormDivisions(selected='') {
+
+    const company = $('company_code').value;
+
+    const list = company ? await api(
+        '/api/division?company_code='+encodeURIComponent(company)
+    ) : [];
+
+    const dropdown = $('division_code');
+
+    dropdown.innerHTML =
+        '<option value="">Select Division</option>' +
+        list.map(d => `
+            <option value="${escapeHtml(d.division_code)}"
+                ${d.division_code === selected ? 'selected' : ''}>
+                ${escapeHtml(d.division_name)} (${escapeHtml(d.division_code)})
+            </option>
+        `).join('');
+}
+
+
+// ----------------------------------
+// EDIT RECORD
+// ----------------------------------
+
+function editRecord(type,id) {
+
+    let record;
+
+    if(type === 'company')
+        record = companies.find(x => x.id === id);
+
+    if(type === 'division')
+        record = divisions.find(x => x.id === id);
+
+    if(type === 'subdivision')
+        record = subdivisions.find(x => x.id === id);
+
+    if(record) openForm(type,record);
+}
+
+
+// ----------------------------------
+// SAVE / UPDATE
+// ----------------------------------
+
+async function saveRecord(event) {
+
+    event.preventDefault();
+
+    const type = $('recordType').value;
+    const id = $('recordId').value;
+
+    let data = {};
+
+    if(type === 'company') {
+
+        data = {
+            company_code: $('company_code').value.trim(),
+            company_name: $('company_name').value.trim()
+        };
+    }
+
+    if(type === 'division') {
+
+        data = {
+            company_code: $('company_code').value,
+            division_code: $('division_code').value.trim(),
+            division_name: $('division_name').value.trim(),
+            division_department_code: $('division_department_code').value.trim()
+        };
+    }
+
+    if(type === 'subdivision') {
+
+        data = {
+            division_code: $('division_code').value,
+            subdivision_code: $('subdivision_code').value.trim(),
+            subdivision_name: $('subdivision_name').value.trim(),
+            subdivision_department_code: $('subdivision_department_code').value.trim()
+        };
+    }
+
+    const url = '/api/'+type+(id ? '/'+id : '');
+    const method = id ? 'PUT' : 'POST';
+
+    $('saveBtn').disabled = true;
+    $('saveBtn').innerText = 'Saving...';
+
+    try {
+
+        const result = await api(url,method,data);
+
+        closeForm();
+        showMessage(result.message,'success');
+
+        await loadCompanies();
+        await loadDivisions();
+        await loadSubdivisions();
+
+    } catch(e) {
+
+        showMessage(e.message,'error');
+
+    } finally {
+
+        $('saveBtn').disabled = false;
+        $('saveBtn').innerText = id ? 'Update Record' : 'Save Record';
+    }
+}
+
+
+// ----------------------------------
+// SEARCH TABLE
+// ----------------------------------
+
+function filterTable(tableId,value) {
+
+    const search = value.toLowerCase();
+
+    document.querySelectorAll('#'+tableId+' tr').forEach(row => {
+
+        row.style.display =
+            row.innerText.toLowerCase().includes(search)
+            ? ''
+            : 'none';
+    });
+}
+
+
+// ----------------------------------
+// UTILITIES
+// ----------------------------------
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    }[char]));
+}
+
+function showMessage(message,type) {
+    const el = $('message');
+    el.className = 'message '+type;
+    el.innerText = message;
+
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function hideMessage() {
+    $('message').className = 'message';
+}
+
+function closeForm() {
+    $('masterModal').classList.remove('show');
+    $('masterForm').reset();
+}
+
+$('masterModal').addEventListener('click',function(e) {
+    if(e.target === this) closeForm();
+});
+
+
+// START
+
+initialize();
+
+</script>
+
+</body>
+</html>

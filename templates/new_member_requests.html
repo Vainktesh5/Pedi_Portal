@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    .page-title {
+        font-size: 25px;
+        font-weight: 700;
+        color: #1D2D50;
+        margin-bottom: 20px;
+    }
+
+    .request-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+    }
+
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 12px;
+    }
+
+    .member-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1D2D50;
+    }
+
+    .pending {
+        background: #fff3cd;
+        color: #856404;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .field {
+        background: #f7f9fc;
+        padding: 10px;
+        border-radius: 7px;
+    }
+
+    .label {
+        font-size: 12px;
+        color: #777;
+        margin-bottom: 4px;
+    }
+
+    .value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        word-break: break-word;
+    }
+
+    .address {
+        margin-top: 12px;
+    }
+
+    .resolve-box {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .resolve-box textarea {
+        width: 100%;
+        min-height: 80px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        resize: vertical;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .resolve-btn {
+        margin-top: 10px;
+        background: #198754;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .resolve-btn:hover {
+        background: #157347;
+    }
+
+    .empty {
+        background: white;
+        padding: 40px;
+        text-align: center;
+        border-radius: 12px;
+        color: #777;
+    }
+
+    @media(max-width: 900px) {
+        .details {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 600px) {
+        .details {
+            grid-template-columns: 1fr;
+        }
+    }
+
+</style>
+
+<div>
+
+    <div class="page-title">
+        📝 New Member Requests
+    </div>
+
+    {% if applications %}
+
+        {% for app in applications %}
+
+        <div class="request-card">
+
+            <div class="request-header">
+
+                <div class="member-name">
+                    {{ app[1] }}
+                </div>
+
+                <div class="pending">
+                    {{ app[17] }}
+                </div>
+
+            </div>
+
+
+            <div class="details">
+
+                <div class="field">
+                    <div class="label">Father Name</div>
+                    <div class="value">{{ app[2] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Date of Birth</div>
+                    <div class="value">{{ app[3] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Mobile No.</div>
+                    <div class="value">{{ app[4] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Aadhaar No.</div>
+                    <div class="value">{{ app[5] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">PAN No.</div>
+                    <div class="value">{{ app[6] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Gender</div>
+                    <div class="value">{{ app[7] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Marital Status</div>
+                    <div class="value">{{ app[8] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Religion</div>
+                    <div class="value">{{ app[9] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Caste</div>
+                    <div class="value">{{ app[10] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Employee No.</div>
+                    <div class="value">{{ app[11] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Company</div>
+                    <div class="value">{{ app[12] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Circle</div>
+                    <div class="value">{{ app[13] or '-' }}</div>
+                </div>
+
+                <div class="field">
+                    <div class="label">Division</div>
+                    <div class="value">{{ app[14] or '-' }}</div>
+                </div>
+
+            </div>
+
+
+            <div class="field address">
+
+                <div class="label">
+                    Permanent Address
+                </div>
+
+                <div class="value">
+                    {{ app[15] or '-' }}
+                </div>
+
+            </div>
+
+
+            <div class="field address">
+
+                <div class="label">
+                    Present Address
+                </div>
+
+                <div class="value">
+                    {{ app[16] or '-' }}
+                </div>
+
+            </div>
+
+
+            <div class="resolve-box">
+
+                <form
+                    method="POST"
+                    action="/new_member_requests/resolve/{{ app[0] }}"
+                >
+
+                    <label>
+                        <strong>
+                            Resolution / क्या समाधान किया गया
+                        </strong>
+                    </label>
+
+                    <textarea
+                        name="resolution_remark"
+                        placeholder="यहाँ लिखें कि आवेदन के संबंध में क्या कार्यवाही / समाधान किया गया..."
+                        required
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="resolve-btn"
+                    >
+                        ✅ Resolve Request
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <div style="font-size:45px;">
+                ✅
+            </div>
+
+            <h3>
+                कोई Pending Member Request नहीं है
+            </h3>
+
+            <p>
+                सभी Member Requests resolve हो चुकी हैं।
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
