@@ -27,6 +27,14 @@ from decimal import Decimal, InvalidOperation
 from flask import request, redirect, url_for, flash, render_template, jsonify
 from flask import send_file
 import uuid
+from dotenv import load_dotenv
+load_dotenv()
+
+from config import (
+    SECRET_KEY, DB_HOST, DB_PORT, DB_NAME,
+    DB_USER, DB_PASS, SYNC_TOKEN,
+    PG_DUMP_PATH, UPLOAD_FOLDER
+)
 
 
 # --- Flask Setup ---
@@ -38,41 +46,34 @@ app = Flask(
     static_url_path="/static"
 )
 
-app.secret_key = "secret_key"
+# Flask Secret Key
+app.secret_key = SECRET_KEY
+
+# CORS Configuration
 from flask_cors import CORS
 
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 
-"""# 🔵 ADD THIS PART
-from union_portal import union
-app.register_blueprint(union)
-
-print(app.url_map)"""
+# Union Portal Blueprint
+#from union_portal import union
+#app.register_blueprint(union)
 
 
-
-
-# Folder for file uploads
-UPLOAD_FOLDER = os.path.join("static", "uploads")
+# Upload Folder
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-# --- Database Setup ---
-DB_HOST = "localhost"
-DB_NAME = "pedi"
-DB_USER = "postgres"
-DB_PASS = "root"
-SYNC_TOKEN = "Pedi@2026Sync"
 
-PG_BIN = r"C:\Program Files\PostgreSQL\17\bin"
-
-
+# Database Connection
 def get_db():
     return psycopg2.connect(
-        host=DB_HOST, database=DB_NAME, user=DB_USER, password=DB_PASS
+        host=DB_HOST,
+        port=DB_PORT,
+        database=DB_NAME,
+        user=DB_USER,
+        password=DB_PASS
     )
-
 
 # ✅ Function to generate sequential account numbers
 def generate_account_no(cursor):
@@ -15280,7 +15281,7 @@ def api_db_sync():
         env["PGPASSWORD"] = DB_PASS
 
         cmd = [
-            os.path.join(PG_BIN, "pg_dump.exe"),
+            PG_DUMP_PATH,
             "-h", DB_HOST,
             "-p", "5432",
             "-U", DB_USER,
